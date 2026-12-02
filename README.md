@@ -17,6 +17,7 @@ The GPIO pins can either be set within application code or via `menuconfig`.
 ### Basic Example
 
 ```c
+#include "esp_log.h"
 #include "notecard.h"
 
 void app_main(void) {
@@ -28,13 +29,33 @@ void app_main(void) {
 
     // Send a request using note-c API
     J *req = NoteNewRequest("hub.set");
-    JAddStringToObject(req, "product", "com.your-company:your-product");
+    JAddStringToObject(req, "product", CONFIG_NOTEHUB_PRODUCT_UID);
     JAddStringToObject(req, "mode", "continuous");
     if (!NoteRequest(req)) {
         ESP_LOGE("app", "hub.set failed");
     }
 }
 ```
+
+## Using with AI coding agents
+
+[AGENTS.md](AGENTS.md) tells AI coding agents how to use this library: setup,
+the common requests, and mistakes to avoid. Agents don't read a dependency's
+instruction files on their own, so add this line to your project's `AGENTS.md`:
+
+    Before writing code that uses Notecard, follow @managed_components/blues__notecard/AGENTS.md
+
+`idf.py add-dependency "blues/notecard"` makes the component manager download the
+component to `managed_components/blues__notecard` in your project folder, so the
+path above is relative to your project root (where `AGENTS.md` lives).
+
+Claude Code loads the file when the session starts. Codex, Cursor and GitHub
+Copilot see the line as an instruction to read the file. If your project also
+has a `CLAUDE.md`, Claude Code reads it instead of `AGENTS.md`, so make sure it
+contains the line `@AGENTS.md`.
+
+For Notecard API docs and request validation, also connect the
+[Blues Expert MCP](https://dev.blues.io/tools-and-sdks/generative-ai-tools/blues-expert-mcp/).
 
 ## Configuration
 
